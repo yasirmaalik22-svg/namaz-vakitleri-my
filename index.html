@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF‑8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>İstanbul Namaz Vakitleri</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>İstanbul Namaz Vakitleri</h1>
+    <div class="clock">
+      <p id="tarih"></p>
+      <p id="saat"></p>
+    </div>
+    <ul class="vakit-list">
+      <li>İmsak: <span id="imsak">—</span></li>
+      <li>Güneş: <span id="gunes">—</span></li>
+      <li>Öğle: <span id="ogle">—</span></li>
+      <li>İkindi: <span id="ikindi">—</span></li>
+      <li>Akşam: <span id="aksam">—</span></li>
+      <li>Yatsı: <span id="yatsi">—</span></li>
+    </ul>
+  </div>
+
+  <script>
+    // Canlı saat ve tarih
+    function updateClock() {
+      const now = new Date();
+      const day = String(now.getDate()).padStart(2,'0');
+      const month = String(now.getMonth()+1).padStart(2,'0');
+      const year = now.getFullYear();
+      const hours = String(now.getHours()).padStart(2,'0');
+      const mins = String(now.getMinutes()).padStart(2,'0');
+      const secs = String(now.getSeconds()).padStart(2,'0');
+      document.getElementById('tarih').textContent = `${day}.${month}.${year}`;
+      document.getElementById('saat').textContent = `${hours}:${mins}:${secs}`;
+    }
+    setInterval(updateClock,1000);
+    updateClock();
+
+    // İstanbul için ilçe ID: örnek Sultanbeyli = 9147 (İmsakiyem API kullanıyor)
+    const districtId = 9147;
+    async function fetchVakit() {
+      try {
+        const res = await fetch(
+          `https://ezanvakti.imsakiyem.com/api/prayer-times/${districtId}/daily`
+        );
+        const data = await res.json();
+        const today = data[0]; 
+        document.getElementById('imsak').textContent = today.Imsak;
+        document.getElementById('gunes').textContent = today.Gunes;
+        document.getElementById('ogle').textContent = today.Ogle;
+        document.getElementById('ikindi').textContent = today.Ikindi;
+        document.getElementById('aksam').textContent = today.Aksam;
+        document.getElementById('yatsi').textContent = today.Yatsi;
+      } catch (e) {
+        console.error('Namaz vakitleri alınamadı:',e);
+      }
+    }
+    fetchVakit();
+  </script>
+</body>
+</html>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #0e3c68, #1b263b);
+  color: #fff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+.container {
+  width: 100%;
+  max-width: 360px;
+  padding: 20px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 12px;
+  text-align: center;
+  backdrop-filter: blur(5px);
+}
+h1 { font-size: 1.6rem; margin-bottom: 16px; }
+.clock { font-size: 1.4rem; margin-bottom: 20px; }
+.vakit-list { list-style: none; font-size: 1.2rem; }
+.vakit-list li {
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.3);
+}
+.vakit-list li:last-child { border: none; }
+@media (max-width: 400px) {
+  .container { padding: 16px; }
+  h1 { font-size: 1.4rem; }
+  .clock { font-size: 1.2rem; }
+  .vakit-list { font-size: 1rem; }
+}
